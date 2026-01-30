@@ -1,0 +1,485 @@
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI Assistant Chat</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    }
+    
+    body {
+      background-color: #f0f2f5;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      padding: 20px;
+    }
+
+    .chat-container {
+      width: 400px;
+      height: 650px;
+      background-color: white;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .chat-header {
+      background: linear-gradient(135deg, #6e8efb, #a777e3);
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      position: relative;
+    }
+
+    .bot-avatar {
+      width: 46px;
+      height: 46px;
+      background-color: white;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-right: 12px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .bot-icon {
+      font-size: 28px;
+    }
+
+    .chat-title {
+      color: white;
+    }
+
+    .chat-title h2 {
+      font-size: 20px;
+      margin-bottom: 4px;
+      letter-spacing: 0.3px;
+    }
+
+    .chat-title p {
+      font-size: 14px;
+      opacity: 0.9;
+    }
+
+    .close-btn {
+      position: absolute;
+      right: 20px;
+      color: white;
+      font-size: 24px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: transform 0.2s;
+    }
+
+    .close-btn:hover {
+      transform: scale(1.1);
+    }
+
+    .status-indicator {
+      position: absolute;
+      top: 20px;
+      right: 60px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: #4CAF50;
+      box-shadow: 0 0 5px #4CAF50;
+    }
+
+    .status-offline {
+      background-color: #f44336;
+      box-shadow: 0 0 5px #f44336;
+    }
+
+    .messages-container {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      background-color: #f9f9f9;
+      scroll-behavior: smooth;
+    }
+
+    .message {
+      max-width: 85%;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      border-radius: 18px;
+      font-size: 15px;
+      line-height: 1.4;
+      position: relative;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeIn 0.3s forwards;
+    }
+
+    @keyframes fadeIn {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .bot-message {
+      background-color: white;
+      color: #333;
+      align-self: flex-start;
+      border-bottom-left-radius: 5px;
+      border-left: 3px solid #6e8efb;
+    }
+
+    .user-message {
+      background: linear-gradient(135deg, #6e8efb, #a777e3);
+      color: white;
+      align-self: flex-end;
+      border-bottom-right-radius: 5px;
+    }
+
+    .timestamp {
+      font-size: 11px;
+      margin-top: 4px;
+      text-align: right;
+    }
+
+    .bot-message .timestamp {
+      color: #999;
+    }
+
+    .user-message .timestamp {
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .typing-indicator {
+      padding: 12px 16px;
+      background-color: white;
+      border-radius: 18px;
+      border-bottom-left-radius: 5px;
+      align-self: flex-start;
+      margin-bottom: 10px;
+      display: none;
+      border-left: 3px solid #6e8efb;
+    }
+
+    .typing-indicator span {
+      height: 8px;
+      width: 8px;
+      float: left;
+      margin: 0 1px;
+      background-color: #9E9EA1;
+      display: block;
+      border-radius: 50%;
+      opacity: 0.4;
+    }
+
+    .typing-indicator span:nth-of-type(1) {
+      animation: typing 1s infinite;
+    }
+
+    .typing-indicator span:nth-of-type(2) {
+      animation: typing 1s 0.33s infinite;
+    }
+
+    .typing-indicator span:nth-of-type(3) {
+      animation: typing 1s 0.66s infinite;
+    }
+
+    @keyframes typing {
+      0% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+      100% { transform: translateY(0px); }
+    }
+
+    .input-area {
+      border-top: 1px solid #eee;
+      padding: 15px 20px;
+      display: flex;
+      align-items: center;
+      background-color: white;
+      position: relative;
+    }
+    
+    .message-input {
+      flex: 1;
+      padding: 12px 16px;
+      border: 1px solid #ddd;
+      border-radius: 24px;
+      outline: none;
+      font-size: 15px;
+      transition: border 0.3s;
+    }
+    
+    .message-input:focus {
+      border-color: #6e8efb;
+    }
+
+    .send-btn {
+      width: 46px;
+      height: 46px;
+      background: linear-gradient(135deg, #6e8efb, #a777e3);
+      border: none;
+      border-radius: 50%;
+      margin-left: 10px;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: transform 0.2s;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+    
+    .send-btn:hover {
+      transform: scale(1.05);
+    }
+    
+    .send-btn:active {
+      transform: scale(0.95);
+    }
+
+    .send-icon {
+      color: white;
+      font-size: 20px;
+      transform: rotate(45deg);
+    }
+    
+    .clear-btn {
+      position: absolute;
+      right: 86px;
+      color: #999;
+      background: none;
+      border: none;
+      font-size: 14px;
+      cursor: pointer;
+      padding: 5px 10px;
+      border-radius: 4px;
+      transition: background-color 0.2s;
+    }
+    
+    .clear-btn:hover {
+      background-color: #f0f0f0;
+      color: #666;
+    }
+    
+    @media (max-width: 480px) {
+      .chat-container {
+        width: 100%;
+        height: 100%;
+        border-radius: 0;
+      }
+      
+      body {
+        padding: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="chat-container">
+    <div class="chat-header">
+      <div class="bot-avatar">
+        <div class="bot-icon">🤖</div>
+      </div>
+      <div class="chat-title">
+        <h2>AI Assistant</h2>
+        <p>Ask me anything about our content</p>
+      </div>
+      <div class="status-indicator" id="status-indicator"></div>
+      <div class="close-btn">×</div>
+    </div>
+
+    <div class="messages-container" id="messages">
+      <!-- Messages will be added here -->
+    </div>
+
+    <div class="typing-indicator" id="typing-indicator">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+
+    <div class="input-area">
+      <input type="text" class="message-input" id="message-input" placeholder="Ask anything..." />
+      <button class="clear-btn" id="clear-btn">Clear</button>
+      <button class="send-btn" id="send-btn">
+        <div class="send-icon">➤</div>
+      </button>
+    </div>
+  </div>
+
+  <script>
+  // DOM Elements
+  const sendButton = document.getElementById('send-btn');
+  const messageInput = document.getElementById('message-input');
+  const messagesContainer = document.getElementById('messages');
+  const typingIndicator = document.getElementById('typing-indicator');
+  const clearButton = document.getElementById('clear-btn');
+  const statusIndicator = document.getElementById('status-indicator');
+  
+  // Variables
+  let isProcessing = false;
+  let requestCount = 0;
+  const API_URL = 'http://localhost:5000/ask';
+  
+  // Check server health on load
+  window.addEventListener('load', checkServerHealth);
+  
+  // Functions
+  function checkServerHealth() {
+    fetch('http://localhost:5000/health')
+      .then(res => res.json())
+      .then(data => {
+        if (data.status === 'healthy') {
+          statusIndicator.classList.remove('status-offline');
+          
+          // Add initial bot message with delay for better UX
+          setTimeout(() => {
+            addMessage("Hello! I'm your AI assistant. How can I help you today?", 'bot-message');
+          }, 500);
+        }
+      })
+      .catch(err => {
+        console.error('Server health check failed:', err);
+        statusIndicator.classList.add('status-offline');
+        addMessage("I'm currently offline. Please try again later.", 'bot-message');
+      });
+  }
+
+  function addMessage(content, className) {
+    // Create timestamp
+    const now = new Date();
+    const hours = now.getHours().toString().padStart(2, '0');
+    const minutes = now.getMinutes().toString().padStart(2, '0');
+    const timeString = `${hours}:${minutes}`;
+    
+    // Create message div
+    const messageDiv = document.createElement('div');
+    messageDiv.classList.add('message', className);
+    
+    // Format the content with line breaks
+    const formattedContent = content.replace(/\n/g, '<br>');
+    
+    // Add content and timestamp
+    messageDiv.innerHTML = `${formattedContent}<div class="timestamp">${timeString}</div>`;
+    
+    // Add to container and scroll into view
+    messagesContainer.appendChild(messageDiv);
+    messageDiv.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function showTypingIndicator() {
+    typingIndicator.style.display = 'block';
+    typingIndicator.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function hideTypingIndicator() {
+    typingIndicator.style.display = 'none';
+  }
+
+  async function sendMessage() {
+    const message = messageInput.value.trim();
+    
+    if (message === '' || isProcessing) return;
+    
+    // Show user message
+    addMessage(message, 'user-message');
+    
+    // Clear input and focus
+    messageInput.value = '';
+    messageInput.focus();
+    
+    // Prevent multiple requests
+    isProcessing = true;
+    requestCount++;
+    
+    // Show typing indicator
+    showTypingIndicator();
+    
+    try {
+      const response = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 
+          'Content-Type': 'application/json',
+          'X-Request-Count': requestCount
+        },
+        body: JSON.stringify({ query: message })
+      });
+      
+      if (!response.ok) {
+        throw new Error(`HTTP error! Status: ${response.status}`);
+      }
+      
+      const data = await response.json();
+      
+      // Hide typing indicator with slight delay for better UX
+      setTimeout(() => {
+        hideTypingIndicator();
+        
+        if (data.response) {
+          addMessage(data.response, 'bot-message');
+        } else if (data.error) {
+          addMessage(`Error: ${data.error}`, 'bot-message');
+        } else {
+          addMessage('No response from assistant.', 'bot-message');
+        }
+        
+        isProcessing = false;
+      }, 500);
+      
+    } catch (err) {
+      console.error('Error:', err);
+      hideTypingIndicator();
+      addMessage('Error connecting to the assistant service. Please try again later.', 'bot-message');
+      isProcessing = false;
+      statusIndicator.classList.add('status-offline');
+    }
+  }
+
+  function clearChat() {
+    // Remove all messages except the first one (welcome message)
+    while (messagesContainer.childNodes.length > 1) {
+      messagesContainer.removeChild(messagesContainer.lastChild);
+    }
+    
+    // If all messages were removed (including welcome), add it back
+    if (messagesContainer.childNodes.length === 0) {
+      addMessage("Hello! I'm your AI assistant. How can I help you today?", 'bot-message');
+    }
+    
+    // Clear input
+    messageInput.value = '';
+    messageInput.focus();
+  }
+
+  // Event Listeners
+  sendButton.addEventListener('click', sendMessage);
+  
+  messageInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') {
+      sendMessage();
+    }
+  });
+
+  clearButton.addEventListener('click', clearChat);
+
+  document.querySelector('.close-btn').addEventListener('click', () => {
+    if (confirm('Are you sure you want to close the chat?')) {
+      alert('Chat closed');
+    }
+  });
+  </script>
+</body>
+</html>

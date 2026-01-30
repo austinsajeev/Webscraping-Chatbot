@@ -1,0 +1,10 @@
+flask
+flask-cors
+requests
+beautifulsoup4
+selenium
+webdriver-manager
+numpy
+faiss-cpu
+langchain-ollama
+sentence-transformers
